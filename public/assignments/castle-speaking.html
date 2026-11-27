@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Castle Trip – Speaking Homework</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="/js/submit.js"></script>
+<style>
+  :root { --red:#d9534f; --green:#2e9e5b; --blue:#2f6fd6; --yellow:#ffd54a; --ink:#1d2433; --paper:#fffdf6; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Nunito", Arial, sans-serif; color:var(--ink); background:#e9f3ff; font-size:18px; line-height:1.5; }
+  .wrap { max-width:820px; margin:0 auto; padding:18px 14px 60px; }
+  header { text-align:center; margin-bottom:12px; }
+  header h1 { margin:4px 0; font-size:30px; color:var(--blue); }
+  header p { margin:0; }
+  .starbar { position:sticky; top:0; z-index:5; background:#fff; border-radius:14px; padding:8px 14px; box-shadow:0 2px 6px rgba(0,0,0,.08); display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; font-weight:800; }
+  .starbar .stars { font-size:22px; color:#f2a900; letter-spacing:2px; }
+  .card { background:var(--paper); border-radius:16px; padding:16px 18px; margin:14px 0; box-shadow:0 2px 8px rgba(0,0,0,.07); border:2px solid #f0e6c8; }
+  .card h2 { margin:0 0 4px; font-size:21px; }
+  .vi { color:#6b7280; font-size:15px; margin:2px 0 10px; }
+  .situation { background:#fff4d6; border-left:5px solid #f2a900; border-radius:8px; padding:8px 12px; margin:6px 0 10px; }
+  .bank { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 12px; }
+  .chip { background:var(--yellow); border-radius:20px; padding:3px 14px; font-weight:700; }
+  .chip.used { text-decoration:line-through; opacity:.55; }
+  .chip.phrase { background:#dff0ff; }
+  .line { margin:6px 0; }
+  .sp { font-weight:800; color:var(--red); } .sp.k { color:var(--green); }
+  select, input[type=text] { font:inherit; font-size:17px; border:2px solid #b9c7dd; border-radius:10px; padding:3px 6px; background:#fff; }
+  select.ok { border-color:var(--green); background:#e8f7ee; } select.bad { border-color:var(--red); background:#fdeceb; }
+  button { font:inherit; font-weight:800; border:none; border-radius:12px; padding:8px 16px; cursor:pointer; background:var(--blue); color:#fff; margin:4px 6px 4px 0; }
+  button.alt { background:#fff; color:var(--blue); border:2px solid var(--blue); }
+  button.rec { background:var(--red); }
+  button.rec.on { animation:pulse 1s infinite; }
+  button.big { font-size:20px; padding:12px 24px; background:var(--green); }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(217,83,79,.6)} 100%{box-shadow:0 0 0 14px rgba(217,83,79,0)} }
+  .msg { font-weight:800; margin-top:6px; min-height:22px; }
+  .msg.good { color:var(--green); } .msg.try { color:var(--red); }
+  .recorder { background:#fff; border:2px solid #d5deec; border-radius:12px; padding:8px 10px; margin:8px 0; display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; }
+  .recorder .time { font-weight:800; min-width:56px; }
+  .recorder audio { height:36px; max-width:100%; }
+  .recorder .done { color:var(--green); font-weight:800; }
+  .turn { border-top:1px dashed #d5deec; padding-top:8px; margin-top:8px; }
+  .turn .who { font-weight:800; color:var(--red); }
+  .hiddenText { color:#6b7280; font-style:italic; }
+  .prompts { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; margin:8px 0; }
+  .prompt { background:#fff; border:2px solid #d5deec; border-radius:12px; padding:8px; text-align:center; }
+  .prompt .em { font-size:34px; line-height:1.1; }
+  .prompt .n { font-weight:800; color:var(--blue); }
+  .dice-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin:8px 0; }
+  .die { background:#fff; border-radius:14px; border:2px solid #d5deec; padding:10px; text-align:center; }
+  .die .face { font-size:46px; line-height:1; } .die .res { font-weight:800; min-height:26px; color:var(--blue); } .die .lab { font-size:15px; color:#6b7280; }
+  @keyframes shake { 0%{transform:rotate(0)} 25%{transform:rotate(18deg)} 50%{transform:rotate(-18deg)} 75%{transform:rotate(10deg)} 100%{transform:rotate(0)} }
+  .rolling { animation:shake .5s; }
+  .notes { width:100%; border-collapse:collapse; margin:6px 0; }
+  .notes td { border:1px solid #d5deec; padding:4px 8px; background:#fff; }
+  .notes td:first-child { width:38%; font-weight:700; }
+  .notes input { width:100%; border:none; border-bottom:1px solid #b9c7dd; border-radius:0; }
+  .check { margin:8px 0 0; padding:8px 12px; background:#eef8f1; border-radius:10px; }
+  .check label { display:block; font-size:16px; }
+  textarea.result { width:100%; height:200px; font-size:14px; font-family:Consolas, monospace; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>🏰 The Castle Trip – Let’s talk!</h1>
+  <p>Speaking homework · Listen, think, then press 🔴 and speak!</p>
+</header>
+
+<div class="starbar"><span>⭐ My stars</span><span class="stars" id="starShow"></span></div>
+
+<div class="card">
+  <h2>👋 What’s your name?</h2>
+  <input type="text" id="stuName" placeholder="Type your name" style="width:100%;max-width:360px">
+  <p class="vi">Lần đầu bấm 🔴, nhớ bấm “Allow / Cho phép” micro nhé. Dùng Chrome trên máy tính là tốt nhất.</p>
+  <button class="alt" onclick="testMic()">🎤 Test my microphone</button> <span id="micMsg" class="msg"></span>
+</div>
+
+<!-- Get ready -->
+<div class="card" id="g">
+  <h2>Get ready: Read and choose the missing words.</h2>
+  <p class="vi">Đọc hội thoại trước để có từ dùng cho phần nói. Bấm 🔊 để nghe.</p>
+  <div class="bank"><span class="chip">spent</span><span class="chip used">did</span><span class="chip">walked</span><span class="chip">do</span><span class="chip">saw</span><span class="chip">send</span></div>
+  <div class="line"><span class="sp">Mrs Brown:</span> Did you have a good trip to the castle today, Harry?</div>
+  <div class="line"><span class="sp k">Harry:</span> Yes, I (1) <b><u>did</u></b>! I (2) <select data-a="spent"></select> all my money on this castle made of card.</div>
+  <div class="line"><span class="sp">Mrs Brown:</span> What did you (3) <select data-a="do"></select> on the trip to the castle, Holly?</div>
+  <div class="line"><span class="sp k">Holly:</span> I (4) <select data-a="saw"></select> all the rooms in the castle and then I (5) <select data-a="walked"></select> through the castle gardens!</div>
+  <div class="line"><span class="sp">Mrs Brown:</span> And you’ve got a postcard, Holly.</div>
+  <div class="line"><span class="sp k">Holly:</span> Yes, I’m going to (6) <select data-a="send"></select> it to Grandma tomorrow.</div>
+  <button onclick="checkG()">Check ✔</button>
+  <button class="alt" onclick="speakDialogue()">🔊 Listen</button>
+  <div class="msg" id="msgG"></div>
+</div>
+
+<!-- Task 1 -->
+<div class="card" id="t1">
+  <h2>Task 1: Talk to Mrs Brown.</h2>
+  <div class="situation">You are back from the castle trip. Mrs Brown asks you 5 questions. Listen 🔊, then record your answer 🔴.</div>
+  <p class="vi">Trả lời rồi nói thêm 1 ý nữa. Ví dụ: “Yes, I did! It was amazing.”</p>
+  <div id="turns"></div>
+  <div class="check" data-task="t1">
+    <label><input type="checkbox"> I answered all 5 questions.</label>
+    <label><input type="checkbox"> I added one more thing to my answers.</label>
+  </div>
+</div>
+
+<!-- Task 2 -->
+<div class="card" id="t2">
+  <h2>Task 2: Tell your little cousin about Holly’s day.</h2>
+  <div class="situation">Your cousin Bin didn’t go on the trip. He asks: <i>“What did Holly do?”</i> Look at the pictures and tell him the story.</div>
+  <div class="prompts">
+    <div class="prompt"><div class="em">🚌⏰</div><div class="n">1</div>leave school / early</div>
+    <div class="prompt"><div class="em">⛰️👀</div><div class="n">2</div>high up in the hills / amazing view</div>
+    <div class="prompt"><div class="em">🌉</div><div class="n">3</div>over the bridge</div>
+    <div class="prompt"><div class="em">🏰</div><div class="n">4</div>arrive / in front of</div>
+    <div class="prompt"><div class="em">💌👵</div><div class="n">5</div>postcard / cheap / Grandma</div>
+  </div>
+  <div class="bank"><span class="chip phrase">First,</span><span class="chip phrase">Then</span><span class="chip phrase">Next,</span><span class="chip phrase">After that,</span><span class="chip phrase">Finally,</span><span class="chip phrase">so</span><span class="chip phrase">when</span></div>
+  <div class="rec-slot" data-id="t2" data-label="Holly's day"></div>
+  <div class="check" data-task="t2">
+    <label><input type="checkbox"> I told all 5 parts.</label>
+    <label><input type="checkbox"> I used First, Then, Finally.</label>
+    <label><input type="checkbox"> I used <b>so</b> or <b>when</b>.</label>
+  </div>
+</div>
+
+<!-- Task 3 -->
+<div class="card" id="t3">
+  <h2>Task 3: Reply to Minh’s voice message.</h2>
+  <div class="situation">Your friend Minh sent you a voice message. Listen, then send him a voice message back.</div>
+  <button onclick="playMinh()">🔊 Play Minh’s message</button>
+  <button class="alt" onclick="toggle('minhText')">Show words</button>
+  <p id="minhText" class="hiddenText hidden"></p>
+  <p class="vi">Trong tin nhắn trả lời, em hãy: (1) phản ứng với tin của Minh, (2) kể Minh nghe chuyến đi của em, (3) hỏi lại Minh 2 câu.</p>
+  <div class="bank"><span class="chip phrase">Wow!</span><span class="chip phrase">Really?</span><span class="chip phrase">Lucky you!</span><span class="chip phrase">That sounds fun!</span><span class="chip phrase">Did you…?</span><span class="chip phrase">What did you…?</span></div>
+  <div class="rec-slot" data-id="t3" data-label="Reply to Minh"></div>
+  <div class="check" data-task="t3">
+    <label><input type="checkbox"> I reacted (Wow! / Really? / Lucky you!).</label>
+    <label><input type="checkbox"> I told Minh about my trip.</label>
+    <label><input type="checkbox"> I asked Minh 2 questions.</label>
+  </div>
+</div>
+
+<!-- Task 4 -->
+<div class="card" id="t4">
+  <h2>Task 4: Crazy journey dice! 🎲</h2>
+  <div class="situation">Roll the dice. Then tell a crazy story about your journey. Make it funny!</div>
+  <div class="dice-row">
+    <div class="die"><div class="lab">How did you go?</div><div class="face" id="f0">🎲</div><div class="res" id="r0"></div></div>
+    <div class="die"><div class="lab">Where did you go?</div><div class="face" id="f1">🎲</div><div class="res" id="r1"></div></div>
+    <div class="die"><div class="lab">What happened?</div><div class="face" id="f2">🎲</div><div class="res" id="r2"></div></div>
+  </div>
+  <button onclick="rollAll()">Roll! 🎲</button> <span id="rollLeft" class="vi">(You can roll 3 times.)</span>
+  <div class="rec-slot" data-id="t4" data-label="Crazy journey"></div>
+  <div class="check" data-task="t4">
+    <label><input type="checkbox"> I used all 3 dice in my story.</label>
+    <label><input type="checkbox"> I said how I felt (happy, scared, tired…).</label>
+  </div>
+</div>
+
+<!-- Task 5 -->
+<div class="card" id="t5">
+  <h2>Task 5: Send a voice message to Grandma.</h2>
+  <div class="situation">Holly sent Grandma a postcard. You send Grandma a voice message about a <b>real</b> trip you went on (the beach, the zoo, Đà Lạt, a park…).</div>
+  <p class="vi">Viết vài từ khoá trước (không viết cả câu), rồi nói không nhìn giấy.</p>
+  <table class="notes">
+    <tr><td>Where did you go?</td><td><input type="text" class="note"></td></tr>
+    <tr><td>How did you go? Who with?</td><td><input type="text" class="note"></td></tr>
+    <tr><td>What did you see / do?</td><td><input type="text" class="note"></td></tr>
+    <tr><td>What did you buy / eat?</td><td><input type="text" class="note"></td></tr>
+    <tr><td>How did you feel? Why?</td><td><input type="text" class="note"></td></tr>
+    <tr><td>What are you going to do next?</td><td><input type="text" class="note"></td></tr>
+  </table>
+  <p class="vi">Bắt đầu: “Hi Grandma! It’s me, … I want to tell you about…” &nbsp;Kết thúc: “Love you, Grandma! Bye!”</p>
+  <div class="rec-slot" data-id="t5" data-label="Message to Grandma"></div>
+  <div class="check" data-task="t5">
+    <label><input type="checkbox"> I said hello and goodbye to Grandma.</label>
+    <label><input type="checkbox"> I didn’t read my notes.</label>
+    <label><input type="checkbox"> I talked about the future (I’m going to…).</label>
+  </div>
+</div>
+
+<!-- Finish -->
+<div class="card" id="finish" style="text-align:center">
+  <h2>🏁 Hand in your homework</h2>
+  <p class="vi">Làm xong hết rồi bấm nút dưới đây để nộp bài cho thầy.</p>
+  <button class="big" id="submitBtn" onclick="finish()">Submit to my teacher 📨</button>
+  <div class="msg" id="msgF"></div>
+  <div id="copyArea" class="hidden"></div>
+</div>
+
+</div>
+
+<script>
+/* ---------- state ---------- */
+const clips = {};          // id -> {blob, ext, secs, label, takes}
+const TURNS = [
+  "Hello! Did you have a good trip to the castle today?",
+  "How did you get there?",
+  "What did you see at the castle?",
+  "Oh, lovely! Did you buy anything?",
+  "Are you going to do your homework tonight?"
+];
+const MINH = "Hi! It's Minh! Guess what? Last weekend I went to Da Lat with my family. We went by bus, and it was very cold! I saw lots of flowers and I ate strawberries. They were so sweet! What about you? Did you go anywhere last weekend? Tell me!";
+document.getElementById('minhText').textContent = MINH.replace("Da Lat","Đà Lạt");
+let gDone = false;
+
+/* ---------- stars ---------- */
+function updateStars(){
+  const ids = ["t1_1","t1_2","t1_3","t1_4","t1_5","t2","t3","t4","t5"];
+  let got = (gDone?1:0) + ids.filter(i=>clips[i]).length;
+  document.getElementById('starShow').textContent = '★'.repeat(got) + '☆'.repeat(10-got);
+}
+
+/* ---------- get ready ---------- */
+document.querySelectorAll('#g select').forEach(s=>{
+  s.innerHTML = '<option value="">…</option>' + ["spent","walked","do","saw","send"].map(o=>`<option>${o}</option>`).join('');
+});
+function checkG(){
+  let ok=0; document.querySelectorAll('#g select').forEach(s=>{ s.classList.remove('ok','bad'); if(s.value===s.dataset.a){ok++;s.classList.add('ok');} else s.classList.add('bad'); });
+  const m=document.getElementById('msgG');
+  if(ok===5){ gDone=true; m.className='msg good'; m.textContent='🎉 Perfect! Now listen and get ready to talk.'; }
+  else { m.className='msg try'; m.textContent=`${ok}/5 correct. Try the red ones again! 💪`; }
+  updateStars();
+}
+
+/* ---------- text to speech ---------- */
+function say(text, rate){
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang='en-GB'; u.rate = rate || 0.85;
+    const v = speechSynthesis.getVoices().find(v=>/en-(GB|US)/.test(v.lang));
+    if(v) u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function speakDialogue(){ say("Did you have a good trip to the castle today, Harry? Yes, I did! I spent all my money on this castle made of card. What did you do on the trip to the castle, Holly? I saw all the rooms in the castle and then I walked through the castle gardens!"); }
+function playMinh(){ say(MINH, 0.85); }
+function toggle(id){ document.getElementById(id).classList.toggle('hidden'); }
+
+/* ---------- recorder ---------- */
+let stream = null, active = null;
+async function getStream(){
+  if(stream) return stream;
+  stream = await navigator.mediaDevices.getUserMedia({audio:true});
+  return stream;
+}
+async function testMic(){
+  const m=document.getElementById('micMsg');
+  try{ await getStream(); m.className='msg good'; m.textContent='✔ Microphone is ready!'; }
+  catch(e){ m.className='msg try'; m.textContent='✘ No microphone. Open this file in Chrome and click “Allow”.'; }
+}
+function pickType(){
+  const types=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"];
+  for(const t of types){ if(window.MediaRecorder && MediaRecorder.isTypeSupported(t)) return t; }
+  return "";
+}
+function makeRecorder(slot, id, label, maxSec){
+  slot.innerHTML = `<div class="recorder"><button class="rec">🔴 Record</button><span class="time">0:00</span><audio controls class="hidden"></audio><span class="done hidden">✔ Saved</span></div>`;
+  const btn=slot.querySelector('button'), time=slot.querySelector('.time'), audio=slot.querySelector('audio'), done=slot.querySelector('.done');
+  let rec=null, chunks=[], t0=0, timer=null;
+  btn.onclick = async ()=>{
+    if(rec && rec.state==='recording'){ rec.stop(); return; }
+    if(active && active!==btn){ alertMsg('Stop the other recording first!'); return; }
+    let s; try{ s=await getStream(); }catch(e){ time.textContent='No mic!'; return; }
+    try{ speechSynthesis.cancel(); }catch(e){}
+    const type=pickType(); chunks=[];
+    rec = type ? new MediaRecorder(s,{mimeType:type}) : new MediaRecorder(s);
+    rec.ondataavailable = e=>{ if(e.data.size) chunks.push(e.data); };
+    rec.onstop = ()=>{
+      clearInterval(timer); active=null;
+      const mt = rec.mimeType || type || 'audio/webm';
+      const blob = new Blob(chunks,{type:mt});
+      const secs = Math.round((Date.now()-t0)/1000);
+      const ext = mt.includes('mp4') ? 'm4a' : mt.includes('ogg') ? 'ogg' : 'webm';
+      const takes = (clips[id]?.takes||0)+1;
+      clips[id] = {blob, ext, secs, label, takes};
+      audio.src = URL.createObjectURL(blob); audio.classList.remove('hidden'); done.classList.remove('hidden');
+      btn.classList.remove('on'); btn.textContent='🔁 Record again';
+      updateStars();
+    };
+    rec.start(); t0=Date.now(); active=btn;
+    btn.classList.add('on'); btn.textContent='⏹ Stop'; audio.classList.add('hidden'); done.classList.add('hidden');
+    timer=setInterval(()=>{ const s2=Math.floor((Date.now()-t0)/1000); time.textContent=`${Math.floor(s2/60)}:${String(s2%60).padStart(2,'0')}`; if(s2>=maxSec) rec.stop(); },250);
+  };
+}
+function alertMsg(t){ const m=document.getElementById('msgF'); m.className='msg try'; m.textContent=t; }
+
+/* Task 1 turns */
+const turnsBox=document.getElementById('turns');
+TURNS.forEach((q,i)=>{
+  const d=document.createElement('div'); d.className='turn';
+  d.innerHTML=`<span class="who">Mrs Brown (${i+1}/5):</span> <button class="alt">🔊 Listen</button> <button class="alt">Show words</button> <span class="hiddenText hidden"></span><div class="rec-slot"></div>`;
+  const [listen, show] = d.querySelectorAll('button'); const txt=d.querySelector('.hiddenText');
+  txt.textContent = q;
+  listen.onclick=()=>say(q); show.onclick=()=>txt.classList.toggle('hidden');
+  turnsBox.appendChild(d);
+  makeRecorder(d.querySelector('.rec-slot'), `t1_${i+1}`, `Mrs Brown Q${i+1}`, 60);
+});
+document.querySelectorAll('.rec-slot[data-id]').forEach(s=>makeRecorder(s, s.dataset.id, s.dataset.label, 120));
+
+/* ---------- dice ---------- */
+const DICE=[["by bus","by train","by boat","by bike","by plane","on an elephant"],["to the castle","to the beach","to the zoo","to Grandma’s house","to the mountains","to the moon"],["a monkey took my hat","I lost my shoe","the bus broke down","I saw a famous singer","it rained all day","I fell asleep and missed everything"]];
+const FACES=["⚀","⚁","⚂","⚃","⚄","⚅"]; const dice=["","",""]; let rolls=0;
+function rollAll(){
+  if(rolls>=3) return; rolls++;
+  for(let i=0;i<3;i++){ const f=document.getElementById('f'+i); f.classList.remove('rolling'); void f.offsetWidth; f.classList.add('rolling');
+    const n=Math.floor(Math.random()*6); setTimeout(()=>{ f.textContent=FACES[n]; document.getElementById('r'+i).textContent=DICE[i][n]; dice[i]=DICE[i][n]; },450); }
+  const left=3-rolls; document.getElementById('rollLeft').textContent = left?`(${left} more roll${left>1?'s':''})`:'(No more rolls. Tell your story!)';
+}
+
+/* ---------- finish ---------- */
+function fmt(s){ return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
+function buildText(name){
+  const order=[["t1_1","t1_2","t1_3","t1_4","t1_5"],["t2"],["t3"],["t4"],["t5"]];
+  const names=["Task 1 – Talk to Mrs Brown","Task 2 – Holly's day for Bin","Task 3 – Reply to Minh","Task 4 – Crazy journey","Task 5 – Message to Grandma"];
+  let out=`🏰 CASTLE TRIP – SPEAKING HOMEWORK\nName: ${name}\nFinished: ${new Date().toLocaleString('vi-VN')}\nGet ready (reading): ${gDone?'done ✔':'not finished'}\n`;
+  order.forEach((ids,k)=>{
+    out+=`\n${names[k]}\n`;
+    ids.forEach(id=>{ const c=clips[id]; out+= c ? `  ${c.label}: ${fmt(c.secs)} (recorded ${c.takes} time${c.takes>1?'s':''})\n` : `  ${id}: not recorded\n`; });
+    const box=document.querySelector(`.check[data-task="t${k+1}"]`);
+    box.querySelectorAll('label').forEach(l=>{ out+=`  [${l.querySelector('input').checked?'x':' '}] ${l.textContent.trim()}\n`; });
+    if(k===3) out+=`  Dice: ${dice.filter(Boolean).join(' / ')||'(not rolled)'}\n`;
+    if(k===4) out+=`  Notes: ${[...document.querySelectorAll('.note')].map(x=>x.value.trim()).filter(Boolean).join(' | ')}\n`;
+  });
+  return out;
+}
+const ASSIGNMENT = "CASTLE7", TITLE = "The Castle Trip – Speaking";
+let submitted = false;
+async function finish(){
+  const m=document.getElementById('msgF'); const name=document.getElementById('stuName').value.trim();
+  if(submitted){ m.className='msg good'; m.textContent='✅ You already handed in this homework.'; return; }
+  if(!name){ m.className='msg try'; m.textContent='Type your name at the top first! 👆'; window.scrollTo({top:0,behavior:'smooth'}); return; }
+  const need=["t1_1","t1_2","t1_3","t1_4","t1_5","t2","t3","t4","t5"].filter(i=>!clips[i]);
+  if(need.length){ m.className='msg try'; m.textContent=`You still have ${need.length} recording(s) to do! 💪`; return; }
+  const text=buildText(name);
+  const btn=document.getElementById('submitBtn'); btn.disabled=true;
+  const list=Object.keys(clips).map(id=>({id, label:clips[id].label, blob:clips[id].blob, secs:clips[id].secs, takes:clips[id].takes}));
+  try{
+    await HW.submit({assignment:ASSIGNMENT, title:TITLE, name, text, clips:list, onProgress:t=>{ m.className='msg'; m.textContent=t; }});
+    submitted=true; m.className='msg good'; m.textContent='🎉 Done! Your teacher got your homework. Great job!';
+    btn.textContent='✅ Handed in';
+  }catch(e){
+    btn.disabled=false; m.className='msg try'; m.textContent='😟 Could not send. Check the internet and press Submit again.';
+    const area=document.getElementById('copyArea'); area.classList.remove('hidden'); area.innerHTML='';
+    const b=document.createElement('button'); b.className='alt'; b.textContent='Or save a .zip and send it on Zalo';
+    b.onclick=()=>saveZip(name,text); area.appendChild(b);
+  }
+}
+async function saveZip(name,text){
+  const safe=name.replace(/[^\p{L}\p{N}]+/gu,'_');
+  try{
+    const zip=new JSZip(); zip.file(`${safe}_result.txt`, text);
+    let n=1; for(const id of Object.keys(clips)){ const c=clips[id]; zip.file(`${String(n++).padStart(2,'0')}_${id}.${c.ext}`, c.blob); }
+    download(await zip.generateAsync({type:"blob"}), `${safe}_castle_speaking.zip`);
+  }catch(e){
+    let n=1; for(const id of Object.keys(clips)){ const c=clips[id]; download(c.blob, `${safe}_${String(n++).padStart(2,'0')}_${id}.${c.ext}`); }
+  }
+}
+function download(blob, filename){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click(); a.remove(); }
+updateStars();
+</script>
+</body>
+</html>

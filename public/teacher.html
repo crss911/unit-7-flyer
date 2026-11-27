@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Teacher – Submissions</title>
+<style>
+  body { margin:0; font-family:Arial, sans-serif; background:#f4f6fa; color:#1d2433; font-size:16px; }
+  .wrap { max-width:900px; margin:0 auto; padding:20px 14px 60px; }
+  h1 { font-size:24px; margin:0 0 12px; }
+  .login, .sub { background:#fff; border:1px solid #d5deec; border-radius:12px; padding:14px 16px; margin:10px 0; }
+  input, select { font:inherit; padding:6px 8px; border:1px solid #b9c7dd; border-radius:8px; }
+  button { font:inherit; font-weight:700; border:none; border-radius:8px; padding:7px 14px; background:#2f6fd6; color:#fff; cursor:pointer; margin:2px 4px 2px 0; }
+  button.alt { background:#fff; color:#2f6fd6; border:1px solid #2f6fd6; }
+  button.del { background:#fff; color:#d9534f; border:1px solid #d9534f; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
+  .head { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; }
+  .name { font-size:19px; font-weight:700; }
+  .meta { color:#6b7280; font-size:14px; }
+  pre { white-space:pre-wrap; background:#f7f9fc; border-radius:8px; padding:8px 10px; font-size:14px; margin:8px 0; }
+  .clip { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:4px 0; border-top:1px dashed #e3e8f0; }
+  .clip span { min-width:200px; }
+  audio { height:34px; }
+  .msg { font-weight:700; color:#d9534f; min-height:20px; }
+  .hidden { display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>👩‍🏫 Bài nộp của học sinh</h1>
+
+  <form class="login" id="loginBox">
+    <b>Mật khẩu giáo viên:</b> <input type="password" id="pw"> <button type="submit">Vào</button>
+    <div class="msg" id="loginMsg"></div>
+  </form>
+
+  <div id="main" class="hidden">
+    <div class="bar">
+      <select id="filter"><option value="">Tất cả bài</option></select>
+      <button class="alt" id="refresh">↻ Tải lại</button>
+      <span class="meta" id="count"></span>
+      <button class="alt" id="logout" style="margin-left:auto">Đăng xuất</button>
+    </div>
+    <div id="list"></div>
+  </div>
+</div>
+
+<script>
+let PW = ''; let ALL = []; const pending = {};
+try { PW = sessionStorage.getItem('tpw') || ''; } catch(e) {}
+
+async function api(path, opts={}) {
+  const res = await fetch(path, { ...opts, headers: { ...(opts.headers||{}), 'x-teacher-password': PW } });
+  if (res.status === 401) throw new Error('auth');
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res;
+}
+async function load() {
+  const msg = document.getElementById('loginMsg');
+  try {
+    const data = await (await api('/api/teacher/submissions')).json();
+    ALL = data.submissions || [];
+    try { sessionStorage.setItem('tpw', PW); } catch(e) {}
+    document.getElementById('loginBox').classList.add('hidden');
+    document.getElementById('main').classList.remove('hidden');
+    fillFilter(); render();
+  } catch(e) {
+    document.getElementById('loginBox').classList.remove('hidden');
+    document.getElementById('main').classList.add('hidden');
+    msg.textContent = e.message === 'auth' ? 'Sai mật khẩu.' : 'Không tải được bài nộp.';
+  }
+}
+function fillFilter() {
+  const sel = document.getElementById('filter'); const cur = sel.value;
+  const titles = {}; ALL.forEach(s => titles[s.assignment] = s.title || s.assignment);
+  sel.innerHTML = '';
+  const o0 = document.createElement('option'); o0.value=''; o0.textContent='Tất cả bài'; sel.appendChild(o0);
+  Object.keys(titles).forEach(k => { const o=document.createElement('option'); o.value=k; o.textContent=`${titles[k]} (${k})`; sel.appendChild(o); });
+  sel.value = cur;
+}
+function el(tag, cls, text) { const e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; }
+function fmt(s) { s=Math.round(s||0); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+function render() {
+  const f = document.getElementById('filter').value;
+  const rows = ALL.filter(s => !f || s.assignment === f);
+  document.getElementById('count').textContent = rows.length + ' bài nộp';
+  const list = document.getElementById('list'); list.innerHTML='';
+  if (!rows.length) { list.appendChild(el('p','meta','Chưa có bài nộp nào.')); return; }
+  rows.forEach(s => {
+    const key = s.assignment + '/' + s.subId;
+    const box = el('div','sub');
+    const head = el('div','head');
+    const left = el('div');
+    left.appendChild(el('div','name', s.name));
+    left.appendChild(el('div','meta', `${s.title || s.assignment} · ${new Date(s.submittedAt).toLocaleString('vi-VN')}`));
+    head.appendChild(left);
+    const del = el('button','del','Xoá');
+    del.onclick = async () => {
+      if (pending[key]) { del.disabled = true; try { await api('/api/teacher/submissions?key='+encodeURIComponent(key), {method:'DELETE'}); ALL = ALL.filter(x => x !== s); render(); } catch(e) { del.textContent='Lỗi'; } return; }
+      pending[key] = true; del.textContent = 'Bấm lần nữa để xoá';
+      setTimeout(() => { pending[key] = false; del.textContent = 'Xoá'; }, 4000);
+    };
+    head.appendChild(del); box.appendChild(head);
+    (s.clips||[]).forEach(c => {
+      const row = el('div','clip');
+      row.appendChild(el('span', '', `🎤 ${c.label} · ${fmt(c.secs)} · ghi ${c.takes} lần`));
+      const b = el('button','alt','▶ Nghe');
+      b.onclick = async () => {
+        b.disabled = true; b.textContent = '…';
+        try {
+          const blob = await (await api('/api/teacher/audio?key='+encodeURIComponent(s.subId+'/'+c.id))).blob();
+          const a = document.createElement('audio'); a.controls = true; a.src = URL.createObjectURL(blob);
+          row.replaceChild(a, b); a.play().catch(()=>{});
+        } catch(e) { b.disabled=false; b.textContent='Lỗi, thử lại'; }
+      };
+      row.appendChild(b); box.appendChild(row);
+    });
+    if (s.text) { const d=el('details'); d.appendChild(el('summary','meta','Xem tóm tắt bài làm')); d.appendChild(el('pre','',s.text)); box.appendChild(d); }
+    list.appendChild(box);
+  });
+}
+document.getElementById('loginBox').addEventListener('submit', e => { e.preventDefault(); PW = document.getElementById('pw').value; load(); });
+document.getElementById('filter').onchange = render;
+document.getElementById('refresh').onclick = load;
+document.getElementById('logout').onclick = () => { PW=''; try{sessionStorage.removeItem('tpw');}catch(e){} location.reload(); };
+if (PW) load();
+</script>
+</body>
+</html>

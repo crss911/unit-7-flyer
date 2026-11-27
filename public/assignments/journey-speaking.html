@@ -70,6 +70,7 @@
   ol.story { background:#fff; border-radius:12px; padding:8px 8px 8px 36px; min-height:44px; border:2px solid #d5deec; }
   ol.story li.ok { color:var(--green); } ol.story li.bad { color:var(--red); }
   .answer { color:var(--green); font-weight:700; }
+  #listenHolly:disabled { opacity:.45; cursor:not-allowed; }
 </style>
 </head>
 <body>
@@ -107,7 +108,7 @@
     <tr><td><b>d</b> … so we <select class="v" data-a="had"></select> an amazing view of the castle.</td></tr>
   </table>
   <button onclick="checkG()">Check ✔</button>
-  <button class="alt" onclick="say(HOLLY_TEXT)">🔊 Listen to Holly</button>
+  <button class="alt" id="listenHolly" onclick="say(HOLLY_TEXT)" disabled>🔊 Listen to Holly</button>
   <div class="msg" id="msgG"></div>
 </div>
 
@@ -235,7 +236,7 @@ function checkG(){
   let ok=0; const all=document.querySelectorAll('#g select');
   all.forEach(s=>{ s.classList.remove('ok','bad'); if(s.value===s.dataset.a){ok++;s.classList.add('ok');} else s.classList.add('bad'); });
   const m=document.getElementById('msgG');
-  if(ok===all.length){ gDone=true; m.className='msg good'; m.textContent='🎉 Perfect! Press 🔊 to hear Holly, then start talking.'; }
+  if(ok===all.length){ gDone=true; document.getElementById('listenHolly').disabled=false; m.className='msg good';m.textContent='🎉 Perfect! Press 🔊 to hear Holly, then start talking.'; }
   else { m.className='msg try'; m.textContent=`${ok}/${all.length} correct. Try the red ones again! 💪`; }
   updateStars();
 }
@@ -332,7 +333,7 @@ let picked=[];
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 function drawStory(marks){
   const ol=document.getElementById('storyList'); ol.innerHTML='';
-  picked.forEach((t,i)=>{ const li=document.createElement('li'); li.textContent=WORDS[i]+' '+t.charAt(0).toLowerCase()+t.slice(1); if(marks) li.className=marks[i]?'ok':'bad'; ol.appendChild(li); });
+  picked.forEach((t,i)=>{ const li=document.createElement('li'); li.textContent=WORDS[i]+' '+(t.startsWith('Holly') ? t : t.charAt(0).toLowerCase()+t.slice(1));if(marks) li.className=marks[i]?'ok':'bad'; ol.appendChild(li); });
 }
 function resetOrder(){
   picked=[]; const pool=document.getElementById('cardPool'); pool.innerHTML='';

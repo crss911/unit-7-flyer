@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Journey to the Castle – Speaking Homework</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="/js/submit.js"></script>
+<style>
+  :root { --red:#d9534f; --green:#2e9e5b; --blue:#2f6fd6; --yellow:#ffd54a; --ink:#1d2433; --paper:#fffdf6; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Nunito", Arial, sans-serif; color:var(--ink); background:#e9f3ff; font-size:18px; line-height:1.5; }
+  .wrap { max-width:820px; margin:0 auto; padding:18px 14px 60px; }
+  header { text-align:center; margin-bottom:12px; }
+  header h1 { margin:4px 0; font-size:30px; color:var(--blue); }
+  header p { margin:0; }
+  .starbar { position:sticky; top:0; z-index:5; background:#fff; border-radius:14px; padding:8px 14px; box-shadow:0 2px 6px rgba(0,0,0,.08); display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; font-weight:800; }
+  .starbar .stars { font-size:22px; color:#f2a900; letter-spacing:2px; }
+  .card { background:var(--paper); border-radius:16px; padding:16px 18px; margin:14px 0; box-shadow:0 2px 8px rgba(0,0,0,.07); border:2px solid #f0e6c8; }
+  .card h2 { margin:0 0 4px; font-size:21px; }
+  .vi { color:#6b7280; font-size:15px; margin:2px 0 10px; }
+  .situation { background:#fff4d6; border-left:5px solid #f2a900; border-radius:8px; padding:8px 12px; margin:6px 0 10px; }
+  .bank { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 12px; }
+  .chip { background:var(--yellow); border-radius:20px; padding:3px 14px; font-weight:700; }
+  .chip.used { text-decoration:line-through; opacity:.55; }
+  .chip.phrase { background:#dff0ff; }
+  .line { margin:6px 0; }
+  .sp { font-weight:800; color:var(--red); } .sp.k { color:var(--green); }
+  select, input[type=text] { font:inherit; font-size:17px; border:2px solid #b9c7dd; border-radius:10px; padding:3px 6px; background:#fff; }
+  select.ok { border-color:var(--green); background:#e8f7ee; } select.bad { border-color:var(--red); background:#fdeceb; }
+  button { font:inherit; font-weight:800; border:none; border-radius:12px; padding:8px 16px; cursor:pointer; background:var(--blue); color:#fff; margin:4px 6px 4px 0; }
+  button.alt { background:#fff; color:var(--blue); border:2px solid var(--blue); }
+  button.rec { background:var(--red); }
+  button.rec.on { animation:pulse 1s infinite; }
+  button.big { font-size:20px; padding:12px 24px; background:var(--green); }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(217,83,79,.6)} 100%{box-shadow:0 0 0 14px rgba(217,83,79,0)} }
+  .msg { font-weight:800; margin-top:6px; min-height:22px; }
+  .msg.good { color:var(--green); } .msg.try { color:var(--red); }
+  .recorder { background:#fff; border:2px solid #d5deec; border-radius:12px; padding:8px 10px; margin:8px 0; display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; }
+  .recorder .time { font-weight:800; min-width:56px; }
+  .recorder audio { height:36px; max-width:100%; }
+  .recorder .done { color:var(--green); font-weight:800; }
+  .turn { border-top:1px dashed #d5deec; padding-top:8px; margin-top:8px; }
+  .turn .who { font-weight:800; color:var(--red); }
+  .hiddenText { color:#6b7280; font-style:italic; }
+  .prompts { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; margin:8px 0; }
+  .prompt { background:#fff; border:2px solid #d5deec; border-radius:12px; padding:8px; text-align:center; }
+  .prompt .em { font-size:34px; line-height:1.1; }
+  .prompt .n { font-weight:800; color:var(--blue); }
+  .dice-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin:8px 0; }
+  .die { background:#fff; border-radius:14px; border:2px solid #d5deec; padding:10px; text-align:center; }
+  .die .face { font-size:46px; line-height:1; } .die .res { font-weight:800; min-height:26px; color:var(--blue); } .die .lab { font-size:15px; color:#6b7280; }
+  @keyframes shake { 0%{transform:rotate(0)} 25%{transform:rotate(18deg)} 50%{transform:rotate(-18deg)} 75%{transform:rotate(10deg)} 100%{transform:rotate(0)} }
+  .rolling { animation:shake .5s; }
+  .notes { width:100%; border-collapse:collapse; margin:6px 0; }
+  .notes td { border:1px solid #d5deec; padding:4px 8px; background:#fff; }
+  .notes td:first-child { width:38%; font-weight:700; }
+  .notes input { width:100%; border:none; border-bottom:1px solid #b9c7dd; border-radius:0; }
+  .check { margin:8px 0 0; padding:8px 12px; background:#eef8f1; border-radius:10px; }
+  .check label { display:block; font-size:16px; }
+  textarea.result { width:100%; height:200px; font-size:14px; font-family:Consolas, monospace; }
+  .hidden { display:none; }
+</style>
+<style>
+  .match td { padding:5px 6px; vertical-align:top; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin:8px 0; }
+  .scard { background:#fff; border:2px dashed #8aa4cf; border-radius:12px; padding:10px; cursor:pointer; text-align:center; font-weight:700; }
+  .scard:hover { background:#f1f6ff; } .scard.picked { opacity:.3; cursor:default; }
+  ol.story { background:#fff; border-radius:12px; padding:8px 8px 8px 36px; min-height:44px; border:2px solid #d5deec; }
+  ol.story li.ok { color:var(--green); } ol.story li.bad { color:var(--red); }
+  .answer { color:var(--green); font-weight:700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>🚌 The Journey to the Castle – Let’s talk!</h1>
+  <p>Speaking homework · Listen, think, then press 🔴 and speak!</p>
+</header>
+
+<div class="starbar"><span>⭐ My stars</span><span class="stars" id="starShow"></span></div>
+
+<div class="card">
+  <h2>👋 What’s your name?</h2>
+  <input type="text" id="stuName" placeholder="Type your name" style="width:100%;max-width:360px">
+  <p class="vi">Lần đầu bấm 🔴, nhớ bấm “Allow / Cho phép” micro nhé. Dùng Chrome trên máy tính là tốt nhất.</p>
+  <button class="alt" onclick="testMic()">🎤 Test my microphone</button> <span id="micMsg" class="msg"></span>
+</div>
+
+<!-- Get ready -->
+<div class="card" id="g">
+  <h2>Get ready: Join the sentence halves and choose the missing words.</h2>
+  <p class="vi">Chọn chữ a, b, c, d để nối câu, rồi chọn từ đúng cho mỗi chỗ trống. Bấm 🔊 để nghe cả đoạn sau khi làm đúng.</p>
+  <div class="bank"><span class="chip">over</span><span class="chip">high</span><span class="chip used">early</span><span class="chip">cheap</span><span class="chip">arrived</span><span class="chip">bought</span><span class="chip">left</span><span class="chip">had</span></div>
+  <table class="match">
+    <tr><td>1. It was very <b><u>early</u></b> in the morning …</td><td>→ <b>c</b></td></tr>
+    <tr><td>2. The bus went <select class="w" data-a="high"></select> up in the hills …</td><td>→ <select class="l" data-a="d"></select></td></tr>
+    <tr><td>3. The bus went <select class="w" data-a="over"></select> the bridge …</td><td>→ <select class="l" data-a="a"></select></td></tr>
+    <tr><td>4. The postcards were quite <select class="w" data-a="cheap"></select> so …</td><td>→ <select class="l" data-a="b"></select></td></tr>
+  </table>
+  <table class="match" style="margin-top:6px">
+    <tr><td><b>a</b> … and we <select class="v" data-a="arrived"></select> in front of the castle.</td></tr>
+    <tr><td><b>b</b> … I <select class="v" data-a="bought"></select> one for my grandma.</td></tr>
+    <tr><td><b>c</b> … when we <select class="v" data-a="left"></select> school on the bus.</td></tr>
+    <tr><td><b>d</b> … so we <select class="v" data-a="had"></select> an amazing view of the castle.</td></tr>
+  </table>
+  <button onclick="checkG()">Check ✔</button>
+  <button class="alt" onclick="say(HOLLY_TEXT)">🔊 Listen to Holly</button>
+  <div class="msg" id="msgG"></div>
+</div>
+
+<!-- Task 1 -->
+<div class="card" id="t1">
+  <h2>Task 1: Stop Mrs Brown! Find the mistakes.</h2>
+  <div class="situation">Mrs Brown is telling Holly’s story, but she makes a mistake in every sentence! Listen 🔊, then record 🔴 and correct her.</div>
+  <p class="vi">Ví dụ: Mrs Brown: “It was very late in the evening…” → Em nói: <b>“No, Mrs Brown! It was very early in the morning!”</b></p>
+  <div id="turns"></div>
+  <div class="check" data-task="t1">
+    <label><input type="checkbox"> I found all 5 mistakes.</label>
+    <label><input type="checkbox"> I started with “No, Mrs Brown! …”.</label>
+  </div>
+</div>
+
+<!-- Task 2 -->
+<div class="card" id="t2">
+  <h2>Task 2: Put Holly’s day in order, then tell the story.</h2>
+  <div class="situation">Holly’s little brother wasn’t on the trip. Put the cards in order, then tell him the story like Holly.</div>
+  <p class="vi">Bấm vào các thẻ theo đúng thứ tự rồi bấm Check. Sau đó tắt thẻ đi và kể lại bằng lời của em: First, Then, Next, After that, Finally.</p>
+  <div class="cards" id="cardPool"></div>
+  <ol class="story" id="storyList"></ol>
+  <button onclick="checkOrder()">Check ✔</button>
+  <button class="alt" onclick="resetOrder()">Start again ↺</button>
+  <div class="msg" id="msgO"></div>
+  <div class="rec-slot" data-id="t2" data-label="Holly's day"></div>
+  <div class="check" data-task="t2">
+    <label><input type="checkbox"> I told the story without reading the cards.</label>
+    <label><input type="checkbox"> I used <b>so</b> or <b>when</b>.</label>
+  </div>
+</div>
+
+<!-- Task 3 -->
+<div class="card" id="t3">
+  <h2>Task 3: Be a reporter! Interview Holly.</h2>
+  <div class="situation">You write for the school newspaper. Ask Holly about her journey. Record your question 🔴 first, then press “Hear Holly” to get her answer.</div>
+  <p class="vi">Em tự nghĩ câu hỏi theo gợi ý. Ghi âm câu hỏi xong mới nghe được câu trả lời của Holly.</p>
+  <div id="interview"></div>
+  <div class="check" data-task="t3">
+    <label><input type="checkbox"> My questions used <b>did</b> (What did you…? Did you…?).</label>
+    <label><input type="checkbox"> I listened to all of Holly’s answers.</label>
+  </div>
+</div>
+
+<!-- Task 4 -->
+<div class="card" id="t4">
+  <h2>Task 4: Crazy journey dice! 🎲</h2>
+  <div class="situation">Roll the dice. Then tell a crazy story about your journey. Make it funny!</div>
+  <div class="dice-row">
+    <div class="die"><div class="lab">How did you go?</div><div class="face" id="f0">🎲</div><div class="res" id="r0"></div></div>
+    <div class="die"><div class="lab">Where did you go?</div><div class="face" id="f1">🎲</div><div class="res" id="r1"></div></div>
+    <div class="die"><div class="lab">What happened?</div><div class="face" id="f2">🎲</div><div class="res" id="r2"></div></div>
+  </div>
+  <button onclick="rollAll()">Roll! 🎲</button> <span id="rollLeft" class="vi">(You can roll 3 times.)</span>
+  <div class="rec-slot" data-id="t4" data-label="Crazy journey"></div>
+  <div class="check" data-task="t4">
+    <label><input type="checkbox"> I used all 3 dice in my story.</label>
+    <label><input type="checkbox"> I used <b>when</b> and <b>so</b>.</label>
+  </div>
+</div>
+
+<!-- Task 5 -->
+<div class="card" id="t5">
+  <h2>Task 5: Send a voice message to your best friend.</h2>
+  <div class="situation">Tell your best friend about a <b>real</b> journey you went on: to school this morning, to your grandparents’ house, or a trip at the weekend.</div>
+  <p class="vi">Viết vài từ khoá (không viết cả câu), rồi nói không nhìn giấy.</p>
+  <table class="notes">
+    <tr><td>When did you leave? Was it early?</td><td><input type="text" class="note"></td></tr>
+    <tr><td>How did you go?</td><td><input type="text" class="note"></td></tr>
+    <tr><td>What did you see on the way?</td><td><input type="text" class="note"></td></tr>
+    <tr><td>When did you arrive?</td><td><input type="text" class="note"></td></tr>
+    <tr><td>What did you buy / do there?</td><td><input type="text" class="note"></td></tr>
+  </table>
+  <p class="vi">Bắt đầu: “Hi …! Guess what? …” &nbsp;Kết thúc bằng một câu hỏi cho bạn: “What about you? Did you …?”</p>
+  <div class="rec-slot" data-id="t5" data-label="Message to a friend"></div>
+  <div class="check" data-task="t5">
+    <label><input type="checkbox"> I didn’t read my notes.</label>
+    <label><input type="checkbox"> I used <b>when</b> or <b>so</b>.</label>
+    <label><input type="checkbox"> I asked my friend a question at the end.</label>
+  </div>
+</div>
+
+<!-- Finish -->
+<div class="card" id="finish" style="text-align:center">
+  <h2>🏁 Hand in your homework</h2>
+  <p class="vi">Làm xong hết rồi bấm nút dưới đây để nộp bài cho thầy.</p>
+  <button class="big" id="submitBtn" onclick="finish()">Submit to my teacher 📨</button>
+  <div class="msg" id="msgF"></div>
+  <div id="copyArea" class="hidden"></div>
+</div>
+
+</div>
+<script>
+/* ---------- state ---------- */
+const clips = {};
+let gDone = false, orderDone = false;
+const HOLLY_TEXT = "It was very early in the morning when we left school on the bus. The bus went high up in the hills, so we had an amazing view of the castle. The bus went over the bridge and we arrived in front of the castle. The postcards were quite cheap, so I bought one for my grandma.";
+const MISTAKES = [
+  "It was very late in the evening when they left school.",
+  "They went to the castle by train.",
+  "The bus went under the bridge.",
+  "They had a terrible view of the castle.",
+  "The postcards were very expensive, so Holly bought one for her teacher."
+];
+const INTERVIEW = [
+  {hint:"Ask about the time she left (What time …?)", ans:"We left school at seven o’clock in the morning. It was very early!"},
+  {hint:"Ask how they went there (How …?)", ans:"We went by bus. It was a big yellow bus."},
+  {hint:"Ask what she saw on the way (What … see …?)", ans:"I saw the hills, a long bridge and an amazing view of the castle."},
+  {hint:"Ask about something she bought (Did you buy …?)", ans:"Yes, I did! The postcards were cheap, so I bought one for my grandma."}
+];
+const REQUIRED = ["t1_1","t1_2","t1_3","t1_4","t1_5","t2","t3_1","t3_2","t3_3","t3_4","t4","t5"];
+
+function updateStars(){
+  const got = (gDone?1:0) + (orderDone?1:0) + REQUIRED.filter(i=>clips[i]).length;
+  const total = 2 + REQUIRED.length;
+  document.getElementById('starShow').textContent = '★'.repeat(got) + '☆'.repeat(total-got);
+}
+
+/* ---------- get ready ---------- */
+function fill(sel, opts){ sel.innerHTML = '<option value="">…</option>' + opts.map(o=>`<option>${o}</option>`).join(''); }
+document.querySelectorAll('#g select.w').forEach(s=>fill(s,["over","high","cheap"]));
+document.querySelectorAll('#g select.v').forEach(s=>fill(s,["arrived","bought","left","had"]));
+document.querySelectorAll('#g select.l').forEach(s=>fill(s,["a","b","d"]));
+function checkG(){
+  let ok=0; const all=document.querySelectorAll('#g select');
+  all.forEach(s=>{ s.classList.remove('ok','bad'); if(s.value===s.dataset.a){ok++;s.classList.add('ok');} else s.classList.add('bad'); });
+  const m=document.getElementById('msgG');
+  if(ok===all.length){ gDone=true; m.className='msg good'; m.textContent='🎉 Perfect! Press 🔊 to hear Holly, then start talking.'; }
+  else { m.className='msg try'; m.textContent=`${ok}/${all.length} correct. Try the red ones again! 💪`; }
+  updateStars();
+}
+
+/* ---------- speech ---------- */
+function say(text, rate){
+  try{
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang='en-GB'; u.rate = rate || 0.85;
+    const v = speechSynthesis.getVoices().find(v=>/en-(GB|US)/.test(v.lang));
+    if(v) u.voice=v;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ---------- recorder ---------- */
+let stream = null, active = null;
+const afterRecord = {};
+async function getStream(){ if(stream) return stream; stream = await navigator.mediaDevices.getUserMedia({audio:true}); return stream; }
+async function testMic(){
+  const m=document.getElementById('micMsg');
+  try{ await getStream(); m.className='msg good'; m.textContent='✔ Microphone is ready!'; }
+  catch(e){ m.className='msg try'; m.textContent='✘ No microphone. Use Chrome and click “Allow”.'; }
+}
+function pickType(){
+  for(const t of ["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"]){ if(window.MediaRecorder && MediaRecorder.isTypeSupported(t)) return t; }
+  return "";
+}
+function makeRecorder(slot, id, label, maxSec){
+  slot.innerHTML = `<div class="recorder"><button class="rec">🔴 Record</button><span class="time">0:00</span><audio controls class="hidden"></audio><span class="done hidden">✔ Saved</span></div>`;
+  const btn=slot.querySelector('button'), time=slot.querySelector('.time'), audio=slot.querySelector('audio'), done=slot.querySelector('.done');
+  let rec=null, chunks=[], t0=0, timer=null;
+  btn.onclick = async ()=>{
+    if(rec && rec.state==='recording'){ rec.stop(); return; }
+    if(active && active!==btn){ alertMsg('Stop the other recording first!'); return; }
+    let s; try{ s=await getStream(); }catch(e){ time.textContent='No mic!'; return; }
+    try{ speechSynthesis.cancel(); }catch(e){}
+    const type=pickType(); chunks=[];
+    rec = type ? new MediaRecorder(s,{mimeType:type}) : new MediaRecorder(s);
+    rec.ondataavailable = e=>{ if(e.data.size) chunks.push(e.data); };
+    rec.onstop = ()=>{
+      clearInterval(timer); active=null;
+      const mt = rec.mimeType || type || 'audio/webm';
+      const blob = new Blob(chunks,{type:mt});
+      const secs = Math.round((Date.now()-t0)/1000);
+      const ext = mt.includes('mp4') ? 'm4a' : mt.includes('ogg') ? 'ogg' : 'webm';
+      const takes = (clips[id]?.takes||0)+1;
+      clips[id] = {blob, ext, secs, label, takes};
+      audio.src = URL.createObjectURL(blob); audio.classList.remove('hidden'); done.classList.remove('hidden');
+      btn.classList.remove('on'); btn.textContent='🔁 Record again';
+      if(afterRecord[id]) afterRecord[id]();
+      updateStars();
+    };
+    rec.start(); t0=Date.now(); active=btn;
+    btn.classList.add('on'); btn.textContent='⏹ Stop'; audio.classList.add('hidden'); done.classList.add('hidden');
+    timer=setInterval(()=>{ const s2=Math.floor((Date.now()-t0)/1000); time.textContent=`${Math.floor(s2/60)}:${String(s2%60).padStart(2,'0')}`; if(s2>=maxSec) rec.stop(); },250);
+  };
+}
+function alertMsg(t){ const m=document.getElementById('msgF'); m.className='msg try'; m.textContent=t; }
+
+/* Task 1: mistakes */
+const turnsBox=document.getElementById('turns');
+MISTAKES.forEach((q,i)=>{
+  const d=document.createElement('div'); d.className='turn';
+  d.innerHTML=`<span class="who">Mrs Brown (${i+1}/5):</span> <button class="alt">🔊 Listen</button> <button class="alt">Show words</button> <span class="hiddenText hidden"></span><div class="rec-slot"></div>`;
+  const [listen, show] = d.querySelectorAll('button'); const txt=d.querySelector('.hiddenText');
+  txt.textContent = q; listen.onclick=()=>say(q); show.onclick=()=>txt.classList.toggle('hidden');
+  turnsBox.appendChild(d);
+  makeRecorder(d.querySelector('.rec-slot'), `t1_${i+1}`, `Mistake ${i+1}`, 45);
+});
+
+/* Task 3: interview */
+const iv=document.getElementById('interview');
+INTERVIEW.forEach((q,i)=>{
+  const id=`t3_${i+1}`;
+  const d=document.createElement('div'); d.className='turn';
+  d.innerHTML=`<span class="who">Question ${i+1}:</span> <span></span><div class="rec-slot"></div><button class="alt" disabled>🔊 Hear Holly</button> <span class="answer hidden"></span>`;
+  d.querySelector('span:nth-of-type(2)').textContent = q.hint;
+  const hear=d.querySelector('button.alt'), ans=d.querySelector('.answer');
+  ans.textContent = '“' + q.ans + '”';
+  makeRecorder(d.querySelector('.rec-slot'), id, `Reporter Q${i+1}`, 45);
+  afterRecord[id] = ()=>{ hear.disabled=false; };
+  hear.onclick=()=>{ say(q.ans); ans.classList.remove('hidden'); };
+  iv.appendChild(d);
+});
+
+document.querySelectorAll('.rec-slot[data-id]').forEach(s=>makeRecorder(s, s.dataset.id, s.dataset.label, 120));
+
+/* Task 2: order */
+const EVENTS=["They left school on the bus very early.","The bus went high up in the hills.","The bus went over the bridge.","They arrived in front of the castle.","Holly bought a cheap postcard for her grandma."];
+const WORDS=["First,","Then","Next,","After that,","Finally,"];
+let picked=[];
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function drawStory(marks){
+  const ol=document.getElementById('storyList'); ol.innerHTML='';
+  picked.forEach((t,i)=>{ const li=document.createElement('li'); li.textContent=WORDS[i]+' '+t.charAt(0).toLowerCase()+t.slice(1); if(marks) li.className=marks[i]?'ok':'bad'; ol.appendChild(li); });
+}
+function resetOrder(){
+  picked=[]; const pool=document.getElementById('cardPool'); pool.innerHTML='';
+  let order=shuffle(EVENTS); if(order.join()===EVENTS.join()) order=order.reverse();
+  order.forEach(t=>{ const d=document.createElement('div'); d.className='scard'; d.textContent=t;
+    d.onclick=()=>{ if(d.classList.contains('picked')) return; d.classList.add('picked'); picked.push(t); drawStory(); };
+    pool.appendChild(d); });
+  drawStory(); document.getElementById('msgO').textContent='';
+}
+function checkOrder(){
+  const m=document.getElementById('msgO');
+  if(picked.length<5){ m.className='msg try'; m.textContent='Click all 5 cards first!'; return; }
+  const marks=picked.map((t,i)=>t===EVENTS[i]); drawStory(marks);
+  const ok=marks.filter(Boolean).length;
+  if(ok===5){ orderDone=true; m.className='msg good'; m.textContent='🎉 Great! Now press 🔴 and tell the story.'; }
+  else { m.className='msg try'; m.textContent=`${ok}/5 in the right place. Press “Start again” and try once more! 💪`; }
+  updateStars();
+}
+resetOrder();
+
+/* ---------- dice ---------- */
+const DICE=[["by bus","by train","by boat","by bike","by plane","on an elephant"],["to the castle","to the beach","to the zoo","to Grandma’s house","to the mountains","to the moon"],["a monkey took my hat","I lost my shoe","the bus broke down","I saw a famous singer","it rained all day","I fell asleep and missed everything"]];
+const FACES=["⚀","⚁","⚂","⚃","⚄","⚅"]; const dice=["","",""]; let rolls=0;
+function rollAll(){
+  if(rolls>=3) return; rolls++;
+  for(let i=0;i<3;i++){ const f=document.getElementById('f'+i); f.classList.remove('rolling'); void f.offsetWidth; f.classList.add('rolling');
+    const n=Math.floor(Math.random()*6); setTimeout(()=>{ f.textContent=FACES[n]; document.getElementById('r'+i).textContent=DICE[i][n]; dice[i]=DICE[i][n]; },450); }
+  const left=3-rolls; document.getElementById('rollLeft').textContent = left?`(${left} more roll${left>1?'s':''})`:'(No more rolls. Tell your story!)';
+}
+
+/* ---------- finish ---------- */
+function fmt(s){ return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
+function buildText(name){
+  const groups=[["t1_1","t1_2","t1_3","t1_4","t1_5"],["t2"],["t3_1","t3_2","t3_3","t3_4"],["t4"],["t5"]];
+  const names=["Task 1 – Stop Mrs Brown!","Task 2 – Holly's day","Task 3 – Interview Holly","Task 4 – Crazy journey","Task 5 – Message to a friend"];
+  let out=`🚌 THE JOURNEY TO THE CASTLE – SPEAKING HOMEWORK\nName: ${name}\nFinished: ${new Date().toLocaleString('vi-VN')}\nGet ready (sentence halves): ${gDone?'done ✔':'not finished'}\nStory order: ${orderDone?'done ✔':'not finished'}\n`;
+  groups.forEach((ids,k)=>{
+    out+=`\n${names[k]}\n`;
+    ids.forEach(id=>{ const c=clips[id]; out+= c ? `  ${c.label}: ${fmt(c.secs)} (recorded ${c.takes} time${c.takes>1?'s':''})\n` : `  ${id}: not recorded\n`; });
+    document.querySelector(`.check[data-task="t${k+1}"]`).querySelectorAll('label').forEach(l=>{ out+=`  [${l.querySelector('input').checked?'x':' '}] ${l.textContent.trim()}\n`; });
+    if(k===3) out+=`  Dice: ${dice.filter(Boolean).join(' / ')||'(not rolled)'}\n`;
+    if(k===4) out+=`  Notes: ${[...document.querySelectorAll('.note')].map(x=>x.value.trim()).filter(Boolean).join(' | ')}\n`;
+  });
+  return out;
+}
+const ASSIGNMENT = "JOURNEY7", TITLE = "The Journey to the Castle – Speaking";
+let submitted = false;
+async function finish(){
+  const m=document.getElementById('msgF'); const name=document.getElementById('stuName').value.trim();
+  if(submitted){ m.className='msg good'; m.textContent='✅ You already handed in this homework.'; return; }
+  if(!name){ m.className='msg try'; m.textContent='Type your name at the top first! 👆'; window.scrollTo({top:0,behavior:'smooth'}); return; }
+  const need=REQUIRED.filter(i=>!clips[i]);
+  if(need.length){ m.className='msg try'; m.textContent=`You still have ${need.length} recording(s) to do! 💪`; return; }
+  const text=buildText(name);
+  const btn=document.getElementById('submitBtn'); btn.disabled=true;
+  const list=Object.keys(clips).map(id=>({id, label:clips[id].label, blob:clips[id].blob, secs:clips[id].secs, takes:clips[id].takes}));
+  try{
+    await HW.submit({assignment:ASSIGNMENT, title:TITLE, name, text, clips:list, onProgress:t=>{ m.className='msg'; m.textContent=t; }});
+    submitted=true; m.className='msg good'; m.textContent='🎉 Done! Your teacher got your homework. Great job!';
+    btn.textContent='✅ Handed in';
+  }catch(e){
+    btn.disabled=false; m.className='msg try'; m.textContent='😟 Could not send. Check the internet and press Submit again.';
+    const area=document.getElementById('copyArea'); area.classList.remove('hidden'); area.innerHTML='';
+    const b=document.createElement('button'); b.className='alt'; b.textContent='Or save a .zip and send it on Zalo';
+    b.onclick=()=>saveZip(name,text); area.appendChild(b);
+  }
+}
+async function saveZip(name,text){
+  const safe=name.replace(/[^\p{L}\p{N}]+/gu,'_');
+  try{
+    const zip=new JSZip(); zip.file(`${safe}_result.txt`, text);
+    let n=1; for(const id of Object.keys(clips)){ const c=clips[id]; zip.file(`${String(n++).padStart(2,'0')}_${id}.${c.ext}`, c.blob); }
+    download(await zip.generateAsync({type:"blob"}), `${safe}_journey_speaking.zip`);
+  }catch(e){
+    let n=1; for(const id of Object.keys(clips)){ const c=clips[id]; download(c.blob, `${safe}_${String(n++).padStart(2,'0')}_${id}.${c.ext}`); }
+  }
+}
+function download(blob, filename){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click(); a.remove(); }
+updateStars();
+</script>
+</body>
+</html>
